@@ -1,0 +1,43 @@
+.git
+.gitattributes
+.github
+.gitignore
+.editorconfig
+.env
+.env.*
+!.env.example
+.fleet
+.idea
+.nova
+.phpactor.json
+.phpunit.cache
+.phpunit.result.cache
+.vscode
+.zed
+
+# Secrets, certificates, and backups (never include in Docker image)
+/storage/certs/
+storage/certs/
+*.pem
+*.key
+*.sql
+*.sql.bak
+database/*.sqlite
+database/*.sqlite-journal
+
+# Dependencies & local build artifacts
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/storage/logs/*.log
+/storage/pail
+
+# Frontend app, docs, and non-runtime files
+/campusconnect_mobile
+/docs
+/tests
+*.postman_collection.json
+tatus --short
+Thumbs.db
+.DS_Store

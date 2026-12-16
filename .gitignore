@@ -26,3 +26,6 @@ Thumbs.db
 # Private database backups
 campusconnect_backup*.sql
 *.sql.bak
+
+# TiDB SSL certificate
+/storage/certs/
