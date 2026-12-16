@@ -365,7 +365,7 @@ class AuthTest extends TestCase
             'title' => 'Faculty Seminar',
             'description' => 'Seminar on emerging technologies.',
             'location' => 'Room 401',
-            'date' => '2026-11-20',
+            'date' => now()->addDays(7)->toDateString(),
             'time_start' => '10:00',
             'time_end' => '12:00',
             'category' => 'Academic',
