@@ -6,6 +6,27 @@ export PORT="${PORT:-10000}"
 # Render Nginx config with the dynamic $PORT expected by Render
 envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/http.d/default.conf
 
+# Verify TLS CA certificate exists and ensure PHP-FPM (www-data) can read it before config:cache
+if [ -n "${MYSQL_ATTR_SSL_CA:-}" ]; then
+    if [ ! -f "${MYSQL_ATTR_SSL_CA}" ]; then
+        echo "ERROR: MYSQL_ATTR_SSL_CA points to missing file: ${MYSQL_ATTR_SSL_CA}" >&2
+        exit 1
+    fi
+    if ! su -s /bin/sh www-data -c "test -r \"${MYSQL_ATTR_SSL_CA}\""; then
+        mkdir -p /run/secrets
+        chown root:www-data /run/secrets
+        chmod 0750 /run/secrets
+        cp "${MYSQL_ATTR_SSL_CA}" /run/secrets/tidb-ca.pem
+        chown www-data:www-data /run/secrets/tidb-ca.pem
+        chmod 0400 /run/secrets/tidb-ca.pem
+        export MYSQL_ATTR_SSL_CA=/run/secrets/tidb-ca.pem
+    fi
+    if ! su -s /bin/sh www-data -c "test -r \"${MYSQL_ATTR_SSL_CA}\""; then
+        echo "ERROR: MYSQL_ATTR_SSL_CA is not readable by www-data: ${MYSQL_ATTR_SSL_CA}" >&2
+        exit 1
+    fi
+fi
+
 # Cache configuration, routes, and views at runtime using live environment variables
 php artisan config:clear
 php artisan config:cache
@@ -22,18 +43,6 @@ fi
 
 if [ "${LOG_CHANNEL:-stack}" != "stderr" ]; then
     echo "WARNING: LOG_CHANNEL is '${LOG_CHANNEL:-stack}'. Set LOG_CHANNEL=stderr to view Laravel exceptions in Render Logs." >&2
-fi
-
-# Verify TLS CA certificate exists and is readable by PHP-FPM (www-data) without printing contents
-if [ -n "${MYSQL_ATTR_SSL_CA:-}" ]; then
-    if [ ! -f "${MYSQL_ATTR_SSL_CA}" ]; then
-        echo "ERROR: MYSQL_ATTR_SSL_CA points to missing file: ${MYSQL_ATTR_SSL_CA}" >&2
-        exit 1
-    fi
-    if ! su -s /bin/sh www-data -c "test -r \"${MYSQL_ATTR_SSL_CA}\""; then
-        echo "ERROR: MYSQL_ATTR_SSL_CA is not readable by www-data: ${MYSQL_ATTR_SSL_CA}" >&2
-        exit 1
-    fi
 fi
 
 # Non-blocking read-only DB connectivity diagnostic for startup logs (capped at 10s)
