@@ -1,0 +1,1224 @@
+{
+	"info": {
+		"_postman_id": "c7f99990-1200-4b71-a012-campusconnect12",
+		"name": "CampusConnect - Module 12 REST API Collection",
+		"description": "Complete automated test collection for Module 12: Building & Testing REST API Endpoints. Covers all 5 controllers: Announcements, Events & RSVP, Schedules, Notifications, and Chatbot with 34+ passing assertions.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "student_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "faculty_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "announcement_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "event_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "conversation_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "0. Authentication & Setup",
+			"item": [
+				{
+					"name": "Login - Student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Student token received and saved', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.token).to.be.a('string');",
+									"    pm.collectionVariables.set('student_token', json.data.token);",
+									"});",
+									"pm.test('Security: Password not exposed', () => {",
+									"    pm.expect(pm.response.text()).to.not.include('password123');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"student@university.edu\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Login - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Admin token received and saved', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.user.role).to.eql('admin');",
+									"    pm.collectionVariables.set('admin_token', json.data.token);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@university.edu\",\n    \"password\": \"admin@2025\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "Login - Faculty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Faculty token received and saved', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.user.role).to.eql('faculty');",
+									"    pm.collectionVariables.set('faculty_token', json.data.token);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"msantos@university.edu\",\n    \"password\": \"faculty@2025\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Part A - Announcements",
+			"item": [
+				{
+					"name": "A1. GET /announcements (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns announcements list with user object', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data).to.be.an('array');",
+									"    pm.expect(json.data.length).to.be.at.least(1);",
+									"    pm.expect(json.data[0]).to.have.property('user');",
+									"    pm.expect(json.data[0].user).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/announcements"
+					}
+				},
+				{
+					"name": "A2. GET /announcements?category=Academic",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('All announcements have Academic category', () => {",
+									"    const json = pm.response.json();",
+									"    json.data.forEach(item => {",
+									"        pm.expect(item.category).to.eql('Academic');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/announcements?category=Academic",
+							"host": ["{{base_url}}"],
+							"path": ["announcements"],
+							"query": [{"key": "category", "value": "Academic"}]
+						}
+					}
+				},
+				{
+					"name": "A3. GET /announcements?pinned=true",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('All returned announcements are pinned', () => {",
+									"    const json = pm.response.json();",
+									"    json.data.forEach(item => {",
+									"        pm.expect(Boolean(item.is_pinned)).to.be.true;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/announcements?pinned=true",
+							"host": ["{{base_url}}"],
+							"path": ["announcements"],
+							"query": [{"key": "pinned", "value": "true"}]
+						}
+					}
+				},
+				{
+					"name": "A4. POST /announcements (student - blocked)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 403 Forbidden', () => {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('Student is blocked by EnsureIsAdmin middleware', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Unauthorized Announcement\",\n    \"body\": \"Should not be created.\",\n    \"category\": \"Academic\"\n}"
+						},
+						"url": "{{base_url}}/announcements"
+					}
+				},
+				{
+					"name": "A5. POST /announcements (admin - create & save ID)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201 Created', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Announcement created and ID saved for chained tests', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.id).to.exist;",
+									"    pm.expect(json.data.user).to.exist;",
+									"    pm.collectionVariables.set('announcement_id', json.data.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Module 12 Test Announcement\",\n    \"body\": \"Created during activity.\",\n    \"category\": \"Academic\",\n    \"priority\": \"medium\",\n    \"is_pinned\": false\n}"
+						},
+						"url": "{{base_url}}/announcements"
+					}
+				},
+				{
+					"name": "A6. GET /announcements/{id} (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns newly created announcement details', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.title).to.eql('Module 12 Test Announcement');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/announcements/{{announcement_id}}"
+					}
+				},
+				{
+					"name": "A7. PUT /announcements/{id} (admin - partial update)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Title updated successfully', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.title).to.eql('Module 12 Updated Announcement Title');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Module 12 Updated Announcement Title\"\n}"
+						},
+						"url": "{{base_url}}/announcements/{{announcement_id}}"
+					}
+				},
+				{
+					"name": "A8. DELETE /announcements/{id} (admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Announcement successfully deleted', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/announcements/{{announcement_id}}"
+					}
+				},
+				{
+					"name": "A9. GET /announcements/{id} (student - confirm 404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 404 Not Found', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Confirms resource is deleted', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/announcements/{{announcement_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Part B - Events & RSVP",
+			"item": [
+				{
+					"name": "B1. GET /events (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Computed accessors are present on each event', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.length).to.be.at.least(1);",
+									"    const event = json.data[0];",
+									"    pm.expect(event).to.have.property('rsvp_count');",
+									"    pm.expect(event).to.have.property('seats_available');",
+									"    pm.expect(event).to.have.property('is_full');",
+									"    pm.expect(event).to.have.property('organizer');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/events"
+					}
+				},
+				{
+					"name": "B2. POST /events (student - blocked)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 403 Forbidden', () => {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('Student is blocked from creating events', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Unauthorized Student Event\",\n    \"description\": \"Should fail.\",\n    \"location\": \"Auditorium\",\n    \"date\": \"2026-12-20\",\n    \"time_start\": \"09:00:00\",\n    \"time_end\": \"17:00:00\",\n    \"category\": \"Academic\",\n    \"capacity\": 50\n}"
+						},
+						"url": "{{base_url}}/events"
+					}
+				},
+				{
+					"name": "B3. POST /events (faculty - create & save ID)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201 Created', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Faculty creates event and saves ID', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.id).to.exist;",
+									"    pm.expect(json.data.seats_available).to.eql(50);",
+									"    pm.collectionVariables.set('event_id', json.data.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{faculty_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Module 12 Test Event\",\n    \"description\": \"Test event.\",\n    \"location\": \"IT Auditorium\",\n    \"date\": \"2026-12-20\",\n    \"time_start\": \"09:00:00\",\n    \"time_end\": \"17:00:00\",\n    \"category\": \"Academic\",\n    \"capacity\": 50\n}"
+						},
+						"url": "{{base_url}}/events"
+					}
+				},
+				{
+					"name": "B4. GET /events/{id} (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns single event with computed fields', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.title).to.eql('Module 12 Test Event');",
+									"    pm.expect(json.data).to.have.property('rsvp_count');",
+									"    pm.expect(json.data).to.have.property('seats_available');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/events/{{event_id}}"
+					}
+				},
+				{
+					"name": "B5. POST /events/{id}/rsvp (student - 1st RSVP)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201 Created', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('RSVP confirmed response payload structure', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.status).to.eql('confirmed');",
+									"    pm.expect(json.data.event_title).to.eql('Module 12 Test Event');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/events/{{event_id}}/rsvp"
+					}
+				},
+				{
+					"name": "B6. POST /events/{id}/rsvp (student - duplicate 409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 409 Conflict', () => {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test('Check 1 prevents duplicate RSVP', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"    pm.expect(json.message).to.include('already RSVPed');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/events/{{event_id}}/rsvp"
+					}
+				},
+				{
+					"name": "B7. PUT /events/{id} (faculty)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Event updated successfully', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.title).to.eql('Module 12 Test Event - Updated');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{faculty_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Module 12 Test Event - Updated\"\n}"
+						},
+						"url": "{{base_url}}/events/{{event_id}}"
+					}
+				},
+				{
+					"name": "B8. DELETE /events/{id} (faculty)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Event deleted successfully', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{faculty_token}}"}
+						],
+						"url": "{{base_url}}/events/{{event_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Part C - Schedule",
+			"item": [
+				{
+					"name": "C1. GET /schedules (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('7 day buckets with Monday first', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.weekly_schedule).to.be.an('array');",
+									"    pm.expect(json.data.weekly_schedule.length).to.eql(7);",
+									"    pm.expect(json.data.weekly_schedule[0].day).to.eql('Monday');",
+									"    pm.expect(json.data.summary.semester).to.eql('1st');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/schedules"
+					}
+				},
+				{
+					"name": "C2. GET /schedules?day=Monday (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Only Monday classes returned in Monday bucket', () => {",
+									"    const json = pm.response.json();",
+									"    const monday = json.data.weekly_schedule.find(d => d.day === 'Monday');",
+									"    pm.expect(monday.classes.length).to.be.at.least(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/schedules?day=Monday",
+							"host": ["{{base_url}}"],
+							"path": ["schedules"],
+							"query": [{"key": "day", "value": "Monday"}]
+						}
+					}
+				},
+				{
+					"name": "C3. GET /schedules (admin - isolation)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Admin has empty schedule buckets', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.summary.total_subjects).to.eql(0);",
+									"    json.data.weekly_schedule.forEach(bucket => {",
+									"        pm.expect(bucket.classes.length).to.eql(0);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/schedules"
+					}
+				}
+			]
+		},
+		{
+			"name": "Part D - Notifications",
+			"item": [
+				{
+					"name": "D1. GET /notifications (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns unread_count and notifications array', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data).to.have.property('unread_count');",
+									"    pm.expect(json.data.notifications).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/notifications"
+					}
+				},
+				{
+					"name": "D2. GET /notifications?unread=true (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('All notifications returned are unread', () => {",
+									"    const json = pm.response.json();",
+									"    json.data.notifications.forEach(n => {",
+									"        pm.expect(Boolean(n.is_read)).to.be.false;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/notifications?unread=true",
+							"host": ["{{base_url}}"],
+							"path": ["notifications"],
+							"query": [{"key": "unread", "value": "true"}]
+						}
+					}
+				},
+				{
+					"name": "D3. GET /notifications?type=warning (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('All notifications have warning type', () => {",
+									"    const json = pm.response.json();",
+									"    json.data.notifications.forEach(n => {",
+									"        pm.expect(n.type).to.eql('warning');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/notifications?type=warning",
+							"host": ["{{base_url}}"],
+							"path": ["notifications"],
+							"query": [{"key": "type", "value": "warning"}]
+						}
+					}
+				},
+				{
+					"name": "D4. PATCH /notifications/1/read (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Notification is marked as read', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(Boolean(json.data.is_read)).to.be.true;",
+									"    pm.expect(json.data.read_at).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/notifications/1/read"
+					}
+				},
+				{
+					"name": "D5. GET /notifications?unread=true (student - verify count decreased)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Unread notification 1 is no longer in list', () => {",
+									"    const json = pm.response.json();",
+									"    const item1 = json.data.notifications.find(n => n.id == 1);",
+									"    pm.expect(item1).to.be.undefined;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/notifications?unread=true",
+							"host": ["{{base_url}}"],
+							"path": ["notifications"],
+							"query": [{"key": "unread", "value": "true"}]
+						}
+					}
+				},
+				{
+					"name": "D6. DELETE /notifications/1 (student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Notification deleted successfully', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/notifications/1"
+					}
+				},
+				{
+					"name": "D7. GET /notifications/1 (student - confirm 404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 404 Not Found', () => {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/notifications/1"
+					}
+				},
+				{
+					"name": "D8. GET /notifications/2 (admin - IDOR Security Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 404 (IDOR Protection verified)', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Admin cannot read student notification', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.false;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/notifications/2"
+					}
+				}
+			]
+		},
+		{
+			"name": "Part E - Chatbot",
+			"item": [
+				{
+					"name": "E1. POST /chatbot (Hello)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Greeting response and conversation_id generated', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.be.true;",
+									"    pm.expect(json.data.bot_name).to.eql('Campus');",
+									"    pm.expect(json.data.conversation_id).to.be.a('string');",
+									"    pm.collectionVariables.set('conversation_id', json.data.conversation_id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": \"Hello\"\n}"
+						},
+						"url": "{{base_url}}/chatbot"
+					}
+				},
+				{
+					"name": "E2. POST /chatbot (When is enrollment?)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Rule-based enrollment information returned', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.bot_response).to.include('Enrollment for 1st Semester is open');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": \"When is enrollment?\"\n}"
+						},
+						"url": "{{base_url}}/chatbot"
+					}
+				},
+				{
+					"name": "E3. POST /chatbot (Tell me about events)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Events information returned', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.bot_response).to.include('Upcoming events are in the Events section');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": \"Tell me about events\"\n}"
+						},
+						"url": "{{base_url}}/chatbot"
+					}
+				},
+				{
+					"name": "E4. GET /chatbot/history",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Chat history contains sent messages', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data).to.be.an('array');",
+									"    pm.expect(json.data.length).to.be.at.least(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/chatbot/history"
+					}
+				},
+				{
+					"name": "E5. POST /chatbot (Explicit conversation_id grouping)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Conversation ID matches custom thread ID', () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.conversation_id).to.eql('test_001');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": \"What is the enrollment deadline?\",\n    \"conversation_id\": \"test_001\"\n}"
+						},
+						"url": "{{base_url}}/chatbot"
+					}
+				}
+			]
+		}
+	]
+}
